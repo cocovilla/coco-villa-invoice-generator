@@ -56,7 +56,7 @@
 
   let state = {
     docType: "stay_invoice",
-    billingScope: "room_only", // "room_only", "room_breakfast", "breakfast_only"
+    billingScope: "room_only", // "room_only", "breakfast_included", "room_breakfast", "breakfast_only"
     currencyMode: "USD",       // "USD" (USD -> LKR), "USD_ONLY", "LKR"
     breakfastRows: []          // [{ date: "YYYY-MM-DD", guests: 2 }]
   };
@@ -152,7 +152,7 @@
     if (
       state.docType === "stay_invoice" &&
       el.bookingChannel.value === "Direct Reservation" &&
-      state.billingScope === "room_only"
+      (state.billingScope === "room_only" || state.billingScope === "breakfast_included")
     ) {
       return true;
     }
@@ -274,6 +274,7 @@
 
   function computeFinancials() {
     const isBreakfastOnly = state.billingScope === "breakfast_only";
+    const isBreakfastIncluded = state.billingScope === "breakfast_included";
     const hasBreakfast = state.billingScope === "room_breakfast" || isBreakfastOnly;
     const hasAdvanceReq = requiresAdvanceBreakdown();
 
@@ -340,7 +341,7 @@
     }
 
     return {
-      isBreakfastOnly, hasBreakfast, hasAdvanceReq,
+      isBreakfastOnly, isBreakfastIncluded, hasBreakfast, hasAdvanceReq,
       nights, rate,
       roomUsd, nightlyUsd, roomLkr, nightlyLkr,
       bfRateLkr, bfTotalGuests, bfTotalLkr, bfTotalUsd, bfLineItems,
@@ -430,7 +431,11 @@
     let rowsHtml = "";
 
     if (!calc.isBreakfastOnly) {
-      const mealLabel = calc.hasBreakfast ? "Room + Breakfast Plan" : "Room Only";
+      const mealLabel = calc.isBreakfastIncluded
+        ? "Room (Breakfast Included)"
+        : calc.hasBreakfast
+        ? "Room + Breakfast Plan"
+        : "Room Only";
       const rateDisplay = state.currencyMode === "LKR"
         ? `LKR ${fmtNum(calc.nightlyLkr)}`
         : `US$ ${fmtNum(calc.nightlyUsd)}`;
@@ -506,7 +511,9 @@
       incItems.push("✓ Complimentary Netflix included in room");
     }
     if (el.optShowBreakfastNote.checked) {
-      if (calc.hasBreakfast) {
+      if (calc.isBreakfastIncluded) {
+        incItems.push("✓ Fresh Villa Breakfast Included");
+      } else if (calc.hasBreakfast) {
         incItems.push(`✓ Breakfast Rate Applied: LKR ${fmtNum(calc.bfRateLkr)} per guest`);
       } else {
         incItems.push(`✓ Breakfast Info: Available on request at LKR ${fmtNum(calc.bfRateLkr)} per guest`);
@@ -606,20 +613,12 @@
         : `*LKR ${fmtNum(calc.grandTotalLkr)}*`;
 
       if (state.docType === "payment_receipt") {
-        msg = `Dear ${greetingName}, 🌿✨
-
-` +
-              `Thank you so much for your payment! We are pleased to confirm that we have received *${totalStr}* in LKR cash for your breakfast service on *${bfDatesSummary}*.
-
-` +
+        msg = `Dear ${greetingName}, 🌿✨\n\n` +
+              `Thank you so much for your payment! We are pleased to confirm that we have received *${totalStr}* in LKR cash for your breakfast service on *${bfDatesSummary}*.\n\n` +
               `Attached is your official payment receipt (${refNum}). We hope you enjoyed your breakfast and wish you a wonderful day ahead at *${VILLA_CONFIG.propertyName}*! ☕🥞🌴`;
       } else {
-        msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨
-
-` +
-              `Attached is the invoice (${refNum}) for your breakfast service on *${bfDatesSummary}* at *LKR ${fmtNum(calc.bfRateLkr)} per guest* (Total: ${totalStr}).
-
-` +
+        msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨\n\n` +
+              `Attached is the invoice (${refNum}) for your breakfast service on *${bfDatesSummary}* at *LKR ${fmtNum(calc.bfRateLkr)} per guest* (Total: ${totalStr}).\n\n` +
               `Whenever is most convenient for you, we kindly request that you settle this amount in *LKR cash*, as we currently accept cash payments only. Please let us know if you need anything at all! ☕🥞🌴`;
       }
       el.waPreview.value = msg;
@@ -627,7 +626,9 @@
     }
 
     // 2. Room Stay / Room + Breakfast Messages tailored by Document Type
-    const bfClause = calc.hasBreakfast
+    const bfClause = calc.isBreakfastIncluded
+      ? " (breakfast included)"
+      : calc.hasBreakfast
       ? ` including breakfast for ${calc.bfTotalGuests} ${calc.bfTotalGuests === 1 ? "guest" : "guests"} (LKR ${fmtNum(calc.bfTotalLkr)})`
       : "";
 
@@ -652,24 +653,14 @@
     if (state.docType === "stay_invoice") {
       if (calc.hasAdvanceReq) {
         // Direct Reservation Stay-Only Invoice requiring advance deposit
-        msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨
-
-` +
-              `Thank you for choosing to stay with us from *${inDate}* to *${outDate}* (${calc.nights} ${calc.nights === 1 ? "night" : "nights"}). Attached is your official Stay Invoice (${refNum}) for a total of ${totalAmtStr} (all taxes included).
-
-` +
-              `To confirm and secure your reservation dates, we kindly request a *${calc.advPct}% advance payment of ${advAmtStr}*, with the remaining balance of ${remAmtStr} payable in *LKR cash* upon check-in.
-
-` +
+        msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨\n\n` +
+              `Thank you for choosing to stay with us from *${inDate}* to *${outDate}* (${calc.nights} ${calc.nights === 1 ? "night" : "nights"}). Attached is your official Stay Invoice (${refNum}) for a total of ${totalAmtStr} (all taxes included).\n\n` +
+              `To confirm and secure your reservation dates, we kindly request a *${calc.advPct}% advance payment of ${advAmtStr}*, with the remaining balance of ${remAmtStr} payable in *LKR cash* upon check-in.\n\n` +
               `Please let us know once you are ready to proceed, and we will be delighted to assist you. Looking forward to welcoming you to Unawatuna! 😊🌴`;
       } else {
         // Standard OTA / Check-in Stay Invoice
-        msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨
-
-` +
-              `We hope you are having a wonderful stay with us! Attached is the official Stay Invoice (${refNum}) for your ${el.bookingChannel.value} reservation${bTag} from *${inDate}* to *${outDate}* (${calc.nights} ${calc.nights === 1 ? "night" : "nights"}${bfClause}) for ${totalAmtStr}.
-
-` +
+        msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨\n\n` +
+              `We hope you are having a wonderful stay with us! Attached is the official Stay Invoice (${refNum}) for your ${el.bookingChannel.value} reservation${bTag} from *${inDate}* to *${outDate}* (${calc.nights} ${calc.nights === 1 ? "night" : "nights"}${bfClause}) for ${totalAmtStr}.\n\n` +
               `Whenever you have a free moment today, could you kindly help us settle the balance in *LKR cash* (as we currently accept cash payments only)? Thank you so much for your kind cooperation, and please let us know if there is anything we can do to make your stay even more comfortable! 😊🌴`;
       }
     } else if (state.docType === "payment_receipt") {
@@ -677,27 +668,15 @@
         ? `*US$ ${fmtNum(calc.grandTotalUsd)}*`
         : `*LKR ${fmtNum(calc.grandTotalLkr)}*`;
 
-      msg = `Dear ${greetingName}, 🌿✨
-
-` +
-            `Thank you so much! We are pleased to confirm that we have received your full cash payment of ${paidStr} for your stay at *${VILLA_CONFIG.propertyName}* (${inDate} – ${outDate}).
-
-` +
+      msg = `Dear ${greetingName}, 🌿✨\n\n` +
+            `Thank you so much! We are pleased to confirm that we have received your full cash payment of ${paidStr} for your stay at *${VILLA_CONFIG.propertyName}* (${inDate} – ${outDate}).\n\n` +
             `Attached is your official Payment Receipt (${refNum}) for your records. Also, to help us plan smoothly for your departure, could you kindly let us know roughly what time you plan to check out (our standard check-out time is *${el.checkOutTime.value}*)? Wishing you safe travels and a wonderful rest of your trip! 😊🌴`;
     } else if (state.docType === "advance_request") {
-      msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨
-
-` +
-            `We would be delighted to host you from *${inDate}* to *${outDate}* (${calc.nights} ${calc.nights === 1 ? "night" : "nights"}${bfClause}). Attached is your Advance Payment Request (${refNum}) with the full stay breakdown:
-
-` +
-            `• *Total Stay Amount:* ${totalAmtStr} *(all taxes & service charges included)*
-` +
-            `• *${calc.advPct}% Advance Deposit Required:* ${advAmtStr}
-` +
-            `• *Remaining Balance at Check-in:* ${remAmtStr} *(payable in LKR cash)*
-
-` +
+      msg = `Warm greetings from *${VILLA_CONFIG.propertyName}*, ${greetingName}! 🌿✨\n\n` +
+            `We would be delighted to host you from *${inDate}* to *${outDate}* (${calc.nights} ${calc.nights === 1 ? "night" : "nights"}${bfClause}). Attached is your Advance Payment Request (${refNum}) with the full stay breakdown:\n\n` +
+            `• *Total Stay Amount:* ${totalAmtStr} *(all taxes & service charges included)*\n` +
+            `• *${calc.advPct}% Advance Deposit Required:* ${advAmtStr}\n` +
+            `• *Remaining Balance at Check-in:* ${remAmtStr} *(payable in LKR cash)*\n\n` +
             `To lock in your dates, please arrange the *${calc.advPct}% advance payment* at your earliest convenience. Please feel free to reach out if you have any questions—we look forward to welcoming you! 😊🌴`;
     } else if (state.docType === "advance_receipt") {
       const paidLine = state.currencyMode === "USD_ONLY"
@@ -712,21 +691,12 @@
         ? `*LKR ${fmtNum(calc.remLkr)}*`
         : `*LKR ${fmtNum(calc.remLkr)}* (US$ ${fmtNum(calc.remUsd)})`;
 
-      msg = `Dear ${greetingName}, 🌿✨
-
-` +
-            `Thank you so much! We have safely received your advance payment of ${paidLine}, and your reservation at *${VILLA_CONFIG.propertyName}* is now officially confirmed!
-
-` +
-            `• *Check-in:* ${inDate} (from ${el.checkInTime.value})
-` +
-            `• *Check-out:* ${outDate} (by ${el.checkOutTime.value})
-` +
-            `• *Advance Received:* ${paidLine}
-` +
-            `• *Remaining Balance:* ${remLine} — payable in *LKR cash* upon check-in
-
-` +
+      msg = `Dear ${greetingName}, 🌿✨\n\n` +
+            `Thank you so much! We have safely received your advance payment of ${paidLine}, and your reservation at *${VILLA_CONFIG.propertyName}* is now officially confirmed!\n\n` +
+            `• *Check-in:* ${inDate} (from ${el.checkInTime.value})\n` +
+            `• *Check-out:* ${outDate} (by ${el.checkOutTime.value})\n` +
+            `• *Advance Received:* ${paidLine}\n` +
+            `• *Remaining Balance:* ${remLine} — payable in *LKR cash* upon check-in\n\n` +
             `Attached is your official Advance Payment Receipt (${refNum}). We truly look forward to welcoming you to Unawatuna! 😊🌴`;
     }
 
