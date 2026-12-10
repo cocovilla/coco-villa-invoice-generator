@@ -154,7 +154,10 @@ body {
 }
 
 .seg-btn,
-.curr-btn {
+.curr-btn,
+.season-btn,
+.room-btn,
+.bf-mode-btn {
   flex: 1;
   padding: 6px 8px;
   font-size: 0.75rem;
@@ -167,16 +170,25 @@ body {
   transition: all 0.12s ease;
 }
 
-.segmented-control.compact .curr-btn {
-  padding: 4px 7px;
+.segmented-control.compact .curr-btn,
+.segmented-control.compact .season-btn {
+  padding: 4px 8px;
   font-size: 0.7rem;
 }
 
 .seg-btn.active,
-.curr-btn.active {
+.curr-btn.active,
+.season-btn.active,
+.room-btn.active,
+.bf-mode-btn.active {
   background: var(--brand-navy);
   color: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.season-btn.active[data-season="christmas"] {
+  background: linear-gradient(135deg, #14532d 0%, #991b1b 100%);
+  color: #fef3c7;
 }
 
 /* History Bar */
@@ -244,6 +256,15 @@ body {
   outline: none;
   border-color: var(--brand-navy);
   box-shadow: 0 0 0 2px rgba(20, 54, 74, 0.12);
+}
+
+.bf-included-notice {
+  background: #ecfdf5;
+  border: 1px dashed #6ee7b7;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 0.77rem;
+  color: #065f46;
 }
 
 .bf-rows-container {
@@ -398,6 +419,30 @@ body {
   margin-bottom: 6px;
 }
 
+.wa-template-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.wa-template-row label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #166534;
+  white-space: nowrap;
+}
+
+.wa-template-select {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #bbf7d0;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  background: #ffffff;
+  color: var(--ink-dark);
+}
+
 .btn-copy {
   padding: 4px 10px;
   background: #16a34a;
@@ -466,6 +511,81 @@ body {
   background: linear-gradient(90deg, var(--brand-navy) 0%, var(--brand-teal) 100%);
   width: 100%;
   flex-shrink: 0;
+}
+
+/* Christmas Season PDF Theme — Modern Luxury Hospitality */
+.a4-sheet.theme-christmas {
+  --brand-navy: #144534;
+  --brand-teal: #8c2430;
+  --brand-sand: #faf6ef;
+  --brand-gold: #b88b3a;
+}
+
+.a4-sheet.theme-christmas .top-accent-bar {
+  height: 6.5mm;
+  background: linear-gradient(90deg, #144534 0%, #1b5642 58%, #8c2430 100%);
+  border-bottom: 2px solid #c59b43;
+}
+
+.a4-sheet.theme-christmas .brand-info h2 {
+  color: #144534;
+}
+
+.a4-sheet.theme-christmas .doc-title {
+  color: #8c2430;
+}
+
+.a4-sheet.theme-christmas .header-rule {
+  border-top: 1.5px solid #c59b43;
+  opacity: 0.45;
+}
+
+.a4-sheet.theme-christmas .info-box {
+  border-color: #e6dcc8;
+}
+
+.a4-sheet.theme-christmas .info-box-header {
+  background: #faf6ef;
+  color: #144534;
+  border-bottom-color: #e6dcc8;
+}
+
+.a4-sheet.theme-christmas .items-table {
+  border-color: #e6dcc8;
+}
+
+.a4-sheet.theme-christmas .items-table th {
+  background: #144534;
+  border-bottom: 2px solid #c59b43;
+}
+
+.a4-sheet.theme-christmas .items-table tbody tr:nth-child(even) {
+  background: #fcfaf6;
+}
+
+.a4-sheet.theme-christmas .amenities-card {
+  background: #faf6ef;
+  border-color: #e6dcc8;
+}
+
+.a4-sheet.theme-christmas .totals-table {
+  border-color: #e6dcc8;
+}
+
+.a4-sheet.theme-christmas .totals-table tr.grand-total td {
+  background: linear-gradient(90deg, #144534 0%, #1b5642 100%);
+  border-top: 2px solid #c59b43;
+  color: #ffffff;
+}
+
+.a4-sheet.theme-christmas .thank-you-note strong {
+  color: #8c2430;
+}
+
+.a4-sheet.theme-christmas .footer-bar {
+  background: #faf6ef;
+  border-top: 1.5px solid #c59b43;
+  color: #144534;
 }
 
 .sheet-inner {

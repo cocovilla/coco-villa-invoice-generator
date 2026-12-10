@@ -18,9 +18,15 @@
         <button type="button" id="btnReset" class="btn-ghost" title="Clear Form">Clear Form</button>
       </header>
 
-      <!-- Step 1: Document Type -->
+      <!-- Step 1: Document Type & Season Theme -->
       <section class="panel-card">
-        <label class="section-label">1. Document Type</label>
+        <div class="card-header-row">
+          <label class="section-label" style="margin:0;">1. Document Type</label>
+          <div class="segmented-control compact" id="seasonToggle" title="Switch PDF Season Theme">
+            <button type="button" class="season-btn active" data-season="normal">Normal</button>
+            <button type="button" class="season-btn" data-season="christmas">&#127876; Christmas</button>
+          </div>
+        </div>
         <div class="preset-grid" id="presetGrid">
           <button type="button" class="preset-btn active" data-type="stay_invoice">
             <span class="preset-title">Stay Invoice</span>
@@ -67,13 +73,21 @@
         <div class="panel-card">
           <label class="section-label">3. Guest &amp; Booking Details</label>
           <div class="form-row">
-            <div class="field-group flex-2">
+            <div class="field-group flex-1">
               <label for="guestName">Guest Full Name *</label>
               <input type="text" id="guestName" placeholder="e.g., Josie Hayday" required />
             </div>
+          </div>
+
+          <div class="form-row">
             <div class="field-group flex-1">
-              <label for="guestCountry">Country / NIC</label>
-              <input type="text" id="guestCountry" placeholder="e.g., UK" />
+              <label for="guestCountry">Country (Optional)</label>
+              <input type="text" id="guestCountry" list="countrySuggestions" placeholder="Type to search country..." autocomplete="off" />
+              <datalist id="countrySuggestions"></datalist>
+            </div>
+            <div class="field-group flex-1">
+              <label for="guestIdNumber">Passport / NIC # (Optional)</label>
+              <input type="text" id="guestIdNumber" placeholder="e.g., N1234567" />
             </div>
           </div>
 
@@ -118,16 +132,20 @@
 
           <div class="form-row">
             <div class="field-group flex-1">
-              <label for="guestsCount">Guests</label>
-              <input type="text" id="guestsCount" value="2 Adults" />
-            </div>
-            <div class="field-group flex-1">
-              <label for="unitsCount">Rooms / Units</label>
-              <input type="text" id="unitsCount" value="1 Villa Room" />
+              <label>Villa Room Selection</label>
+              <div class="segmented-control" id="roomSelectToggle">
+                <button type="button" class="room-btn active" data-room="room1">Room 1</button>
+                <button type="button" class="room-btn" data-room="room2">Room 2</button>
+                <button type="button" class="room-btn" data-room="both">Both Rooms (1 &amp; 2)</button>
+              </div>
             </div>
           </div>
 
           <div class="form-row">
+            <div class="field-group flex-1">
+              <label for="guestsCount">Guests</label>
+              <input type="text" id="guestsCount" value="2 Adults" />
+            </div>
             <div class="field-group flex-1" id="priceModeGroup">
               <label for="priceInputMode">Price Entry Mode</label>
               <select id="priceInputMode">
@@ -135,9 +153,23 @@
                 <option value="nightly">Per Night Rate</option>
               </select>
             </div>
+          </div>
+
+          <div class="form-row" id="singleRoomPriceGroup">
             <div class="field-group flex-1">
               <label for="priceValue" id="priceValueLabel">Total Room Price (USD) *</label>
               <input type="number" id="priceValue" step="0.01" min="0" placeholder="0.00" />
+            </div>
+          </div>
+
+          <div class="form-row" id="bothRoomsPriceGroup" style="display:none;">
+            <div class="field-group flex-1">
+              <label for="room1PriceValue" id="room1PriceLabel">Room 1 Price (USD) *</label>
+              <input type="number" id="room1PriceValue" step="0.01" min="0" placeholder="0.00" />
+            </div>
+            <div class="field-group flex-1">
+              <label for="room2PriceValue" id="room2PriceLabel">Room 2 Price (USD) *</label>
+              <input type="number" id="room2PriceValue" step="0.01" min="0" placeholder="0.00" />
             </div>
           </div>
 
@@ -155,15 +187,27 @@
             <label class="section-label" style="margin:0;">Breakfast Schedule &amp; Rate</label>
             <button type="button" id="btnAddBreakfastRow" class="btn-small">+ Add Date</button>
           </div>
-          <div class="form-row">
-            <div class="field-group flex-1">
+          <div class="segmented-control" id="bfPriceModeToggle">
+            <button type="button" class="bf-mode-btn active" data-bfmode="per_guest">Per Guest Rate</button>
+            <button type="button" class="bf-mode-btn" data-bfmode="manual_total">Manual Total</button>
+            <button type="button" class="bf-mode-btn" data-bfmode="included">Included in Price</button>
+          </div>
+          <div class="form-row" id="bfRateInputsRow">
+            <div class="field-group flex-1" id="bfPerGuestGroup">
               <label for="breakfastRateLkr">Rate per Guest (LKR)</label>
               <input type="number" id="breakfastRateLkr" step="1" min="0" />
+            </div>
+            <div class="field-group flex-1" id="bfManualTotalGroup" style="display:none;">
+              <label for="breakfastManualLkr">Manual Breakfast Total (LKR)</label>
+              <input type="number" id="breakfastManualLkr" step="1" min="0" placeholder="e.g., 4500" />
             </div>
             <div class="field-group flex-1" id="bfSellingRateGroup" style="display:none;">
               <label for="bfSellingRate">USD Selling Rate (LKR)</label>
               <input type="number" id="bfSellingRate" step="0.01" min="0" />
             </div>
+          </div>
+          <div id="bfIncludedNotice" class="bf-included-notice" style="display:none;">
+            Breakfast is marked as <strong>Included in Price (LKR 0.00)</strong> on the schedule.
           </div>
           <div id="breakfastRowsContainer" class="bf-rows-container"></div>
         </div>
@@ -205,7 +249,7 @@
             <div class="form-row">
               <div class="field-group flex-1">
                 <label for="checkInTime">Check-in Time</label>
-                <input type="text" id="checkInTime" value="12:30 PM" />
+                <input type="text" id="checkInTime" value="2:00 PM" />
               </div>
               <div class="field-group flex-1">
                 <label for="checkOutTime">Check-out Time</label>
@@ -226,6 +270,12 @@
               <label><input type="checkbox" id="optNetflix" checked /> Include Complimentary Netflix note</label>
               <label><input type="checkbox" id="optShowBreakfastNote" checked /> Show Breakfast per-guest rate on all invoices</label>
             </div>
+            <div class="form-row" id="optBreakfastNoteRateRow">
+              <div class="field-group flex-1">
+                <label for="optBreakfastNoteRate">Breakfast Price Shown in PDF Note (LKR / guest)</label>
+                <input type="number" id="optBreakfastNoteRate" step="1" min="0" value="1700" />
+              </div>
+            </div>
           </div>
         </details>
 
@@ -245,6 +295,19 @@
           <div class="whatsapp-header">
             <span class="section-label" style="margin:0;">WhatsApp Message for Guest</span>
             <button type="button" id="btnCopyWa" class="btn-copy">Copy Message</button>
+          </div>
+          <div class="wa-template-row">
+            <label for="waTemplateMode">Message Scenario</label>
+            <select id="waTemplateMode" class="wa-template-select">
+              <option value="auto">Auto (Smart Default for Document)</option>
+              <option value="stay_before_booking">Stay Invoice — Before Direct Booking / Quote</option>
+              <option value="stay_inhouse">Stay Invoice — In-House / During Stay</option>
+              <option value="stay_after_checkout">Stay Invoice — After Check-out</option>
+              <option value="receipt_during_stay">Payment Receipt — Paid After Check-in (First 2 Days)</option>
+              <option value="receipt_at_checkout">Payment Receipt — Paid at Check-out</option>
+              <option value="advance_request">Advance Request — Deposit Quote</option>
+              <option value="advance_receipt">Advance Receipt — Deposit Confirmed</option>
+            </select>
           </div>
           <textarea id="waPreview" rows="6" readonly></textarea>
         </div>
@@ -309,12 +372,16 @@
                 <p class="guest-name-display" id="viewGuestName">Guest Name</p>
                 <table class="mini-kv-table">
                   <tr id="viewCountryRow">
-                    <td class="kv-key">Nationality / ID:</td>
+                    <td class="kv-key">Country:</td>
                     <td class="kv-val" id="viewGuestCountry">&mdash;</td>
+                  </tr>
+                  <tr id="viewIdRow">
+                    <td class="kv-key">Passport / NIC:</td>
+                    <td class="kv-val" id="viewGuestId">&mdash;</td>
                   </tr>
                   <tr>
                     <td class="kv-key">Occupancy:</td>
-                    <td class="kv-val" id="viewGuestsUnits">2 Adults &bull; 1 Villa Room</td>
+                    <td class="kv-val" id="viewGuestsUnits">2 Adults &bull; Room 1</td>
                   </tr>
                 </table>
               </div>
@@ -364,8 +431,8 @@
           <footer class="doc-footer">
             <div class="signoff-row">
               <div class="thank-you-note">
-                <strong>Thank you for choosing Coco Villa Unawatuna.</strong>
-                <span>We look forward to making your stay in Sri Lanka memorable.</span>
+                <strong id="viewThankYouTitle">Thank you for choosing Coco Villa Unawatuna.</strong>
+                <span id="viewThankYouSub">We look forward to making your stay in Sri Lanka memorable.</span>
               </div>
               <div class="auth-block">
                 <div class="auth-line"></div>
