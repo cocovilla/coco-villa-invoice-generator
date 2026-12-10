@@ -546,6 +546,12 @@
     }
 
     // Itemized Table Rows
+    const showUnitRate = calc.isBreakfastOnly || el.priceInputMode.value === "nightly";
+    document.getElementById("thUnitRate").style.display = showUnitRate ? "" : "none";
+    document.getElementById("thDesc").style.width = showUnitRate ? "50%" : "64%";
+    document.getElementById("thQty").style.width = showUnitRate ? "14%" : "16%";
+    document.getElementById("thAmount").style.width = showUnitRate ? "18%" : "20%";
+
     const itemsBody = document.getElementById("itemsBody");
     let rowsHtml = "";
 
@@ -563,6 +569,7 @@
         const amtDisplay = state.currencyMode === "LKR"
           ? `LKR ${fmtNum(totalLkrVal)}`
           : `US$ ${fmtNum(totalUsdVal)}`;
+        const unitColHtml = showUnitRate ? `<td class="num-col">${rateDisplay}</td>` : "";
         return `
           <tr>
             <td>
@@ -570,7 +577,7 @@
               <span class="item-sub">${mealLabel} &bull; All Taxes &amp; Service Charges Included</span>
             </td>
             <td class="num-col">${calc.nights} ${calc.nights === 1 ? "Night" : "Nights"}</td>
-            <td class="num-col">${rateDisplay}</td>
+            ${unitColHtml}
             <td class="num-col"><strong>${amtDisplay}</strong></td>
           </tr>
         `;
@@ -591,6 +598,7 @@
         const bfTotalDisplay = state.currencyMode === "USD_ONLY"
           ? `US$ ${fmtNum(calc.bfTotalUsd)}`
           : `LKR ${fmtNum(calc.bfTotalLkr)}`;
+        const bfUnitColHtml = showUnitRate ? `<td class="num-col">Manual Rate</td>` : "";
         rowsHtml += `
           <tr>
             <td>
@@ -598,7 +606,7 @@
               <span class="item-sub">Dates: ${datesSummary}</span>
             </td>
             <td class="num-col">${calc.bfTotalGuests} ${calc.bfTotalGuests === 1 ? "Guest" : "Guests"}</td>
-            <td class="num-col">Manual Rate</td>
+            ${bfUnitColHtml}
             <td class="num-col"><strong>${bfTotalDisplay}</strong></td>
           </tr>
         `;
@@ -618,6 +626,7 @@
               : `LKR ${fmtNum(item.lineLkr)}`;
             subText = `Prepared fresh for ${item.guests} ${item.guests === 1 ? "guest" : "guests"} @ LKR ${fmtNum(calc.bfRateLkr)} / guest`;
           }
+          const bfUnitColHtml = showUnitRate ? `<td class="num-col">${bfUnitDisplay}</td>` : "";
 
           rowsHtml += `
             <tr>
@@ -626,7 +635,7 @@
                 <span class="item-sub">${subText}</span>
               </td>
               <td class="num-col">${item.guests} ${item.guests === 1 ? "Guest" : "Guests"}</td>
-              <td class="num-col">${bfUnitDisplay}</td>
+              ${bfUnitColHtml}
               <td class="num-col"><strong>${bfLineDisplay}</strong></td>
             </tr>
           `;
